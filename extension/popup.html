@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>InvoiceSnap Pro</title>
+  <style>
+    body { width: 360px; margin: 0; padding: 14px; font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; }
+    h1 { font-size: 16px; margin: 0 0 8px; color: #10b981; }
+    input, select { width: 100%; box-sizing: border-box; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 7px; margin-bottom: 8px; font-size: 12px; }
+    button { width: 100%; background: #10b981; color: #052e16; border: none; border-radius: 6px; padding: 8px; font-weight: 700; cursor: pointer; }
+    pre { background: #020617; border: 1px solid #1e293b; border-radius: 6px; padding: 8px; font-size: 11px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>InvoiceSnap Pro</h1>
+  <input id="toName" value="Client Name" />
+  <input id="desc" value="Consulting Services" />
+  <input id="price" type="number" value="250" />
+  <select id="cur"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option></select>
+  <button id="calcBtn" type="button">Calculate Invoice</button>
+  <pre id="out">Click Calculate Invoice.</pre>
+  <script src="./invoice.js"></script>
+  <script>
+    document.getElementById('calcBtn').addEventListener('click', function () {
+      var inv = InvoiceSnapCore.calculateInvoice({
+        toName: document.getElementById('toName').value,
+        currency: document.getElementById('cur').value,
+        items: [{ description: document.getElementById('desc').value, qty: 1, unitPrice: document.getElementById('price').value }]
+      });
+      document.getElementById('out').textContent = inv.invoiceNumber + ' | ' + inv.toName + '\nTotal: ' + inv.symbol + inv.total.toFixed(2);
+    });
+  </script>
+</body>
+</html>

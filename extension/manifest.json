@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "InvoiceSnap Pro — Instant Freelancer Invoice Generator",
+  "version": "1.0.0",
+  "description": "Create clean, print-ready invoices in USD, EUR, or GBP with automatic tax and totals — 100% local in your browser.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "InvoiceSnap Pro"
+  }
+}

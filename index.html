@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvoiceSnap Pro — Instant Global Invoice Generator</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; }
+    input, select { width: 100%; box-sizing: border-box; background: #060b14; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 8px; margin-bottom: 10px; }
+    button { background: #10b981; color: #052e16; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    .paper { background: #ffffff; color: #0f172a; border-radius: 10px; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 4px; text-align: left; }
+    @media print { .no-print { display: none; } body { background: #fff; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="no-print" style="margin:0 0 6px;">InvoiceSnap Pro</h1>
+    <p class="no-print" style="color:#94a3b8;margin:0 0 20px;">Instant global invoices in USD, EUR, or GBP — 100% private in your browser.</p>
+    <div class="grid">
+      <div class="card no-print">
+        <label>From (Your Name / Studio)</label>
+        <input id="fromName" value="Studio Masri" />
+        <label>Bill To (Client)</label>
+        <input id="toName" value="Acme Corp" />
+        <label>Currency &amp; Tax %</label>
+        <div style="display:flex;gap:8px;">
+          <select id="currency"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option></select>
+          <input id="taxRate" type="number" value="0" min="0" max="100" />
+        </div>
+        <label>Item Description</label>
+        <input id="itemDesc" value="Full-Stack Web Development" />
+        <div style="display:flex;gap:8px;">
+          <input id="itemQty" type="number" value="1" min="1" />
+          <input id="itemPrice" type="number" value="450" min="0" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="genBtn" type="button">Update Invoice</button>
+          <button id="printBtn" type="button" style="background:#38bdf8;color:#082f49;">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="paper" id="preview"></div>
+    </div>
+  </div>
+  <script src="./core/invoice.js"></script>
+  <script>
+    function render() {
+      var inv = InvoiceSnapCore.calculateInvoice({
+        fromName: document.getElementById('fromName').value,
+        toName: document.getElementById('toName').value,
+        currency: document.getElementById('currency').value,
+        taxRate: document.getElementById('taxRate').value,
+        items: [{
+          description: document.getElementById('itemDesc').value,
+          qty: document.getElementById('itemQty').value,
+          unitPrice: document.getElementById('itemPrice').value
+        }]
+      });
+      document.getElementById('preview').innerHTML =
+        '<div style="display:flex;justify-content:space-between;"><strong>INVOICE ' + inv.invoiceNumber + '</strong><span>' + inv.issueDate + '</span></div>' +
+        '<p><strong>From:</strong> ' + inv.fromName + '<br/><strong>To:</strong> ' + inv.toName + '</p>' +
+        '<table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>' +
+        inv.items.map(function (it) {
+          return '<tr><td>' + it.description + '</td><td>' + it.qty + '</td><td>' + inv.symbol + it.unitPrice.toFixed(2) + '</td><td>' + inv.symbol + it.lineTotal.toFixed(2) + '</td></tr>';
+        }).join('') +
+        '</tbody></table>' +
+        '<div style="text-align:right;">Subtotal: ' + inv.symbol + inv.subtotal.toFixed(2) + '<br/>Tax (' + inv.taxRate + '%): ' + inv.symbol + inv.taxAmount.toFixed(2) + '<br/><strong style="font-size:18px;">Total: ' + inv.symbol + inv.total.toFixed(2) + '</strong></div>';
+    }
+    document.getElementById('genBtn').addEventListener('click', render);
+    document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+    render();
+  </script>
+</body>
+</html>
